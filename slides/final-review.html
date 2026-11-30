@@ -1,0 +1,444 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CSC/ECE 506 · Final Exam Review</title>
+
+<!-- reveal.js core (CDN) -->
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/reveal.js@5.1.0/dist/reset.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/reveal.js@5.1.0/dist/reveal.css">
+<!-- code highlighting + math -->
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/reveal.js@5.1.0/plugin/highlight/monokai.css">
+<!-- fonts -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<!-- course theme -->
+<link rel="stylesheet" href="assets/theme.css?v=11">
+</head>
+<body>
+<div class="reveal">
+<div class="slides">
+
+<!-- ============================ TITLE ============================ -->
+<section class="title-slide" data-background-color="#ffffff">
+  <div class="eyebrow">CSC / ECE 506 · Parallel Computer Architecture</div>
+  <h1>Final Exam Review</h1>
+  <div class="sub">All topics, Lectures 1–25, with emphasis on cache coherence</div>
+  <div class="sub" style="display:block;font-size:.72em;opacity:.72;margin-top:1.2em">Jiajia Li<br>Mon, Nov 30, 2026</div>
+  <aside class="notes">
+    One pass over the whole course in lecture order. Parts 1–8 repeat the midterm review; Parts 9–17 cover
+    everything since. Cache coherence (Parts 9–11) gets extra slides: the protocol tables, the questions you
+    should be able to answer, and links to every worked example. Each slide names the deck and module it
+    comes from, so students know where to re-read.
+  </aside>
+</section>
+
+<!-- Scope -->
+<section data-background-color="#ffffff">
+  <h2>What the Final Covers</h2>
+  <div class="cols" style="grid-template-columns:13fr 7fr">
+    <div>
+      <table style="font-size:.72em">
+        <tr><th>Topic</th><th>Lectures</th><th>Review part</th></tr>
+        <tr><td>Multicore, power wall, performance, programming models</td><td>1–4</td><td>1–3</td></tr>
+        <tr><td>Dependences, task mapping, OpenMP, memory hierarchy</td><td>5–10</td><td>4–7</td></tr>
+        <tr><td>Hardware support for synchronization; scalable locks, barriers, TM</td><td>15–16</td><td>8, 12</td></tr>
+        <tr><td class="hi">The shared-memory abstraction: coherence, consistency, synchronization</td><td class="hi">10</td><td class="hi">9</td></tr>
+        <tr><td class="hi">Cache coherence: snoopy protocols (MSI, MESI, MOESI, Dragon)</td><td class="hi">10–12</td><td class="hi">10</td></tr>
+        <tr><td class="hi">Cache coherence: directory protocols, races, SCI</td><td class="hi">13–14</td><td class="hi">11</td></tr>
+        <tr><td>Memory consistency models</td><td>17–18</td><td>13</td></tr>
+        <tr><td>GPU architecture and CUDA programming</td><td>19–21</td><td>14</td></tr>
+        <tr><td>Interconnection networks</td><td>22</td><td>15</td></tr>
+        <tr><td>Parallel deep learning; (multi-)linear algebra; other GPUs and AI chips</td><td>23–25</td><td>16–17</td></tr>
+      </table>
+    </div>
+    <div>
+      <div class="callout takeaway"><span class="lbl">Emphasis</span>
+        Cache coherence. Expect to trace protocols by hand: cache states, bus transactions or directory messages, who supplies the data, and what the directory records.</div>
+      <div class="callout"><span class="lbl">Format</span>
+        Wed, Dec 9, 12:00–2:30 pm, Textiles Complex 2208.</div>
+    </div>
+  </div>
+</section>
+
+<section data-background-color="#ffffff">
+  <h2>Part 1 — Multicore &amp; the Power Wall</h2>
+  <p class="small muted">Lectures 1–2</p>
+  <div class="cols c3" style="display:grid;grid-template-columns:repeat(3,1fr);gap:.6em">
+    <div class="callout"><span class="lbl"><a href="lecture1.html#/2">Lecture 1, Module 1.1: The Switch to Multicore</a></span>
+      <ul class="small"><li>Core, multicore, parallel architecture</li><li>Low-hanging-fruit theory; ILP vs. TLP</li><li>Why ILP stopped scaling</li><li>Loop, function, and program-level parallelism</li></ul></div>
+    <div class="callout"><span class="lbl"><a href="lecture2.html#/2">Lecture 2, Module 1.2: The Power Wall</a></span>
+      <ul class="small"><li>Energy vs. power; EPI, EDP, ED²P</li><li>Dynamic and static power</li><li>Threshold-voltage dilemma</li><li>Dennard vs. leakage-limited scaling</li><li>Three signatures of the power wall</li></ul></div>
+    <div class="callout"><span class="lbl"><a href="lecture2.html#/22">Lecture 2, Module 1.3: Parallel Computers</a></span>
+      <ul class="small"><li>Definition of a parallel computer</li><li>Flynn's taxonomy: SISD, SIMD, MISD, MIMD</li><li>Classifying real systems</li></ul></div>
+  </div>
+</section>
+
+<section data-background-color="#ffffff">
+  <h2>Part 2 — Performance</h2>
+  <p class="small muted">Lecture 3</p>
+  <div class="cols c3" style="display:grid;grid-template-columns:repeat(2,1fr);gap:.6em">
+    <div class="callout"><span class="lbl"><a href="lecture3.html#/3">Module A: Performance Metrics</a></span>
+      <ul class="small"><li>Execution time, speedup, efficiency, cost</li><li>Total parallel overhead</li><li>Speedup vs. the best sequential algorithm</li><li>Super-linear speedup</li></ul></div>
+    <div class="callout"><span class="lbl"><a href="lecture3.html#/10">Module B: Scalability</a></span>
+      <ul class="small"><li>Strong vs. weak scaling</li><li>Amdahl's law and Gustafson's law</li><li>Three sources of parallel overhead</li><li>Summing example</li><li>Isoefficiency</li></ul></div>
+    <div class="callout"><span class="lbl"><a href="lecture3.html#/25">Module C: Reducing Overhead</a></span>
+      <ul class="small"><li>α–β communication model</li><li>Computation-to-communication ratio</li><li>Blocking (matrix multiply)</li></ul></div>
+    <div class="callout"><span class="lbl"><a href="lecture3.html#/32">Module D: The Roofline Model</a></span>
+      <ul class="small"><li>Operational intensity</li><li>Ridge point</li><li>Memory-bound vs. compute-bound</li></ul></div>
+  </div>
+</section>
+
+<section data-background-color="#ffffff">
+  <h2>Part 3 — Parallel Programming Models</h2>
+  <p class="small muted">Lecture 4</p>
+  <div class="cols">
+    <div class="callout"><span class="lbl"><a href="lecture4.html#/2">Module 2.1: Programming Models</a></span>
+      <ul class="small"><li>What a programming model is</li><li>Shared memory vs. message passing</li><li>Thread vs. process analogy</li></ul></div>
+    <div class="callout"><span class="lbl"><a href="lecture4.html#/12">Module 2.2: The Two Models in Code</a></span>
+      <ul class="small"><li>The same loop in both models</li><li>Scope, locks, and barriers</li><li>Development vs. tuning effort</li></ul></div>
+  </div>
+</section>
+
+<section data-background-color="#ffffff">
+  <h2>Part 4 — Dependences &amp; Loop-Level Parallelism</h2>
+  <p class="small muted">Lectures 5–6</p>
+  <div class="cols c3" style="display:grid;grid-template-columns:repeat(3,1fr);gap:.6em">
+    <div class="callout"><span class="lbl"><a href="lecture5-6.html#/3">Module 3.1: Dependence Analysis</a></span>
+      <ul class="small"><li>True, anti, and output dependences</li><li>Loop-carried vs. loop-independent</li><li>Which loop carries a dependence</li><li>ITG and LDG</li></ul></div>
+    <div class="callout"><span class="lbl"><a href="lecture5-6.html#/13">Module 3.2: Loop-Level Parallelism</a></span>
+      <ul class="small"><li>Work, critical path, degree of parallelism</li><li>DOALL and wavefront</li><li>DOACROSS with post/wait</li><li>Function parallelism (loop distribution)</li><li>DOPIPE</li></ul></div>
+    <div class="callout"><span class="lbl"><a href="lecture5-6.html#/28">Module 3.3: Algorithm-Level Parallelism</a></span>
+      <ul class="small"><li>When code analysis is too pessimistic</li><li>Red-black ordering</li><li>Asynchronous execution</li></ul></div>
+  </div>
+</section>
+
+<section data-background-color="#ffffff">
+  <h2>Part 5 — Task Mapping</h2>
+  <p class="small muted">Lecture 7</p>
+  <div class="cols c3" style="display:grid;grid-template-columns:repeat(2,1fr);gap:.6em">
+    <div class="callout"><span class="lbl"><a href="lecture7.html#/3">Module 1: Decomposition &amp; Granularity</a></span>
+      <ul class="small"><li>Decomposing a matrix-vector product</li><li>Fine- vs. coarse-grained tasks</li></ul></div>
+    <div class="callout"><span class="lbl"><a href="lecture7.html#/7">Module 2: Block Partitioning &amp; Cache</a></span>
+      <ul class="small"><li>Blocking a matrix</li><li>Choosing the block size</li></ul></div>
+    <div class="callout"><span class="lbl"><a href="lecture7.html#/11">Module 3: Mapping Blocks to Processors</a></span>
+      <ul class="small"><li>Modulo mapping onto a processor grid</li></ul></div>
+    <div class="callout"><span class="lbl"><a href="lecture7.html#/14">Module 4: Distribution &amp; Load Balance</a></span>
+      <ul class="small"><li>Block, cyclic, block-cyclic</li><li>Load balance vs. locality</li><li>Static vs. dynamic; row- vs. column-wise</li><li>OpenMP schedule</li></ul></div>
+  </div>
+</section>
+
+<section data-background-color="#ffffff">
+  <h2>Part 6 — OpenMP, Variable Scope &amp; Synchronization Primitives</h2>
+  <p class="small muted">Lecture 8</p>
+  <div class="cols c3" style="display:grid;grid-template-columns:repeat(2,1fr);gap:.6em">
+    <div class="callout"><span class="lbl"><a href="lecture8.html#/2">Modules 1–2: OpenMP Model &amp; Mechanics</a></span>
+      <ul class="small"><li>Fork-join execution model</li><li>Setting the thread count</li><li>Compiling with -fopenmp</li><li>schedule clause and sections</li></ul></div>
+    <div class="callout"><span class="lbl"><a href="lecture8.html#/13">Module 3: Your Hardware</a></span>
+      <ul class="small"><li>Physical cores vs. hardware threads</li></ul></div>
+    <div class="callout"><span class="lbl"><a href="lecture8.html#/16">Module 4: Variable Scope</a></span>
+      <ul class="small"><li>Read-only, R/W non-conflicting, R/W conflicting</li><li>Privatization (Case 1, Case 2)</li><li>Reduction</li><li>OpenMP scoping clauses</li></ul></div>
+    <div class="callout"><span class="lbl"><a href="lecture8.html#/22">Module 5: Synchronization Primitives</a></span>
+      <ul class="small"><li>Point-to-point, locks, barriers</li><li>Lock granularity</li><li>Barriers and load balance</li></ul></div>
+  </div>
+</section>
+
+<section data-background-color="#ffffff">
+  <h2>Part 7 — Memory Hierarchy</h2>
+  <p class="small muted">Lectures 8–10</p>
+  <div class="cols">
+    <div class="callout"><span class="lbl"><a href="lecture9.html#/2">Module 5.1: Basic Cache Architecture 1</a></span>
+      <ul class="small"><li>Sets, ways, lines; associativity</li><li>Tag, index, offset; locating a block</li><li>Replacement: LRU, pseudo-LRU</li><li>Write-through/back; write-allocate/no-allocate</li></ul></div>
+    <div class="callout"><span class="lbl"><a href="lecture9.html#/17">Module 5.2: Basic Cache Architecture 2</a></span>
+      <ul class="small"><li>Inclusion, exclusion, NINE</li><li>Split and multi-banked caches; VIPT</li><li>Types of cache misses</li><li>AAT and CPI</li><li>Prefetching</li></ul></div>
+  </div>
+</section>
+
+<section data-background-color="#ffffff">
+  <h2>Part 8 — Hardware Support for Synchronization</h2>
+  <p class="small muted">Lecture 15</p>
+  <div class="cols">
+    <div class="callout"><span class="lbl"><a href="lecture15.html#/2">Module 8.1: Simple Lock Implementation</a></span>
+      <ul class="small"><li>Deadlock and lock ordering</li><li>Lock performance criteria</li><li>Why a software-only lock fails</li><li>Atomic read-modify-write instructions</li><li>test&amp;set, back-off, TTSL</li><li>LL/SC</li></ul></div>
+  </div>
+</section>
+
+<section data-background-color="#ffffff">
+  <h2>Part 9 — The Shared-Memory Abstraction</h2>
+  <p class="small muted">Lecture 10 (Chapter 7 deck)</p>
+  <div class="cols c3" style="display:grid;grid-template-columns:repeat(3,1fr);gap:.6em">
+    <div class="callout"><span class="lbl"><a href="chap6.html#/3">Module 6.1: Cache Coherence</a></span>
+      <ul class="small"><li>Shared memory = load/store to any address</li><li>How coherence breaks with private caches</li><li>Write propagation</li><li>Write serialization</li><li>Why write vs. read order matters, read vs. read does not</li></ul></div>
+    <div class="callout"><span class="lbl"><a href="chap6.html#/12">Module 6.1: Memory Consistency</a></span>
+      <ul class="small"><li>From one datum to many addresses</li><li>The flag idiom</li><li>Global ordering and the consistency model</li><li>Compiler and hardware both reorder</li></ul></div>
+    <div class="callout"><span class="lbl"><a href="chap6.html#/16">Module 6.1: Synchronization</a></span>
+      <ul class="small"><li>A first (broken) lock: test-then-set is not atomic</li><li>Peterson's algorithm: common and contended cases</li><li>Peterson depends on memory ordering</li><li>Why software locks lose to hardware atomics</li></ul></div>
+  </div>
+  <div class="callout takeaway"><span class="lbl">Three things hardware must maintain</span>
+    Coherence (propagation + serialization per address), a consistency model (ordering across addresses), and synchronization support (atomic instructions, locks).</div>
+</section>
+
+<section data-background-color="#ffffff">
+  <h2>Part 10 — Cache Coherence: Snoopy Protocols</h2>
+  <p class="small muted">Lectures 10–12 (lecture10 deck)</p>
+  <div class="cols c3" style="display:grid;grid-template-columns:repeat(2,1fr);gap:.6em">
+    <div class="callout"><span class="lbl"><a href="lecture10.html#/3">Module 7.1: Bus-Based Multiprocessor</a></span>
+      <ul class="small"><li>Shared-memory multiprocessor organizations</li><li>The bus: transactions, timing, arbitration</li><li>Atomic vs. split-transaction bus</li><li>Snoopers and the coherence controller</li></ul></div>
+    <div class="callout"><span class="lbl"><a href="lecture10.html#/13">Module 7.2: Write-Through Coherence &amp; MSI</a></span>
+      <ul class="small"><li>Write-through coherence and its traffic problem</li><li>MSI: processor-initiated and bus-initiated transitions</li><li>BusRd, BusRdX, BusUpgr, Flush</li><li>What the memory controller does</li><li>Worked example</li></ul></div>
+    <div class="callout"><span class="lbl"><a href="lecture10.html#/24">Module 7.3: MESI &amp; MOESI</a></span>
+      <ul class="small"><li>Exclusive state: silent E → M</li><li>Illinois MESI: FlushOpt, who supplies data</li><li>MOESI: Owner state, dirty sharing</li><li>Worked examples for both</li></ul></div>
+    <div class="callout"><span class="lbl"><a href="lecture10.html#/35">Module 7.4: Dragon &amp; Coherence Performance</a></span>
+      <ul class="small"><li>Dragon write-update: E, Sc, Sm, M; BusUpd</li><li>Coherence misses: true vs. false sharing</li><li>Impact of cache size, block size, associativity</li><li>Prefetching and coherence</li><li>Multi-level caches: downstream and upstream propagation</li></ul></div>
+  </div>
+</section>
+
+<section data-background-color="#ffffff">
+  <h2>Snoopy Protocols — Side by Side</h2>
+  <p class="small muted">From <a href="lecture10.html#/45">Lecture 10 — Big Picture</a> and <a href="lecture10.html#/21">MSI — Subtle Points</a></p>
+  <div class="cols" style="grid-template-columns:11fr 9fr">
+    <div>
+      <table style="font-size:.74em">
+        <tr><th>Protocol</th><th>States</th><th>Write policy</th><th>Key idea</th></tr>
+        <tr><td>Write-through</td><td>V, I</td><td>invalidate</td><td>simplest; high bus traffic</td></tr>
+        <tr><td>MSI</td><td>M, S, I</td><td>invalidate</td><td>write-back; read+write = 2 txns</td></tr>
+        <tr><td>MESI</td><td>M, E, S, I</td><td>invalidate</td><td>E spares sequential programs</td></tr>
+        <tr><td>MOESI</td><td>M, O, E, S, I</td><td>invalidate</td><td>dirty sharing via Owner (AMD)</td></tr>
+        <tr><td>Dragon</td><td>E, Sc, Sm, M</td><td>update</td><td>no coherence misses; more traffic</td></tr>
+      </table>
+    </div>
+    <div>
+      <div class="callout"><span class="lbl">Be ready to answer</span>
+        <ul class="small">
+          <li>Writing to a block already in S: why BusUpgr instead of BusRdX?</li>
+          <li>On a snooped BusRdX to an M block, why Flush first?</li>
+          <li>How does MESI cut a read-then-write from two bus transactions to one?</li>
+          <li>What assumption makes cache-to-cache transfer (FlushOpt) worthwhile, and when is it false?</li>
+          <li>What does MOESI's Owner state save compared with MESI?</li>
+          <li>Which protocol has no coherence misses, and what does it pay instead?</li>
+        </ul></div>
+    </div>
+  </div>
+  <div class="callout takeaway"><span class="lbl">One sentence</span>
+    Every snooping protocol enforces write propagation + write serialization; they differ only in how many states they track and whether a write invalidates or updates peers, trading bus traffic against miss rate.</div>
+</section>
+
+<section data-background-color="#ffffff">
+  <h2>Coherence Performance — What Moves the Miss Rate</h2>
+  <p class="small muted">From <a href="lecture10.html#/40">Coherence Misses</a> and <a href="lecture10.html#/41">Impact of Cache Parameters</a></p>
+  <div class="cols">
+    <div>
+      <div class="callout"><span class="lbl">Coherence miss</span>A miss on a block that was invalidated by a coherence event. Only invalidation-based protocols have them; update protocols trade them for more conflict and capacity misses.</div>
+      <div class="callout"><span class="lbl">True sharing</span>Multiple threads genuinely share the same data item. Inherent to the algorithm.</div>
+      <div class="callout"><span class="lbl">False sharing</span>Threads touch different items that happen to live in the same cache block. An artifact of block granularity, fixable by padding or layout.</div>
+    </div>
+    <div>
+      <table style="font-size:.82em">
+        <tr><th>Parameter</th><th>True-sharing misses</th><th>False-sharing misses</th></tr>
+        <tr><td>Larger cache size</td><td>increased</td><td>increased</td></tr>
+        <tr><td>Larger block size</td><td>decreased</td><td>increased</td></tr>
+        <tr><td>Larger associativity</td><td>unclear</td><td>unclear</td></tr>
+      </table>
+      <div class="callout warn"><span class="lbl">Multi-level caches</span>Writes propagate downstream first (write-through L1 or write-notification to L2), then invalidations propagate upstream; inclusion lets L2 skip back-invalidating L1.</div>
+    </div>
+  </div>
+</section>
+
+<section data-background-color="#ffffff">
+  <h2>Part 11 — Cache Coherence: Directory Protocols</h2>
+  <p class="small muted">Lectures 13–14 (lecture13 deck)</p>
+  <div class="cols c3" style="display:grid;grid-template-columns:repeat(3,1fr);gap:.6em">
+    <div class="callout"><span class="lbl"><a href="lecture13.html#/3">Module 10.1: Basic Directory Protocol</a></span>
+      <ul class="small"><li>Why bus-based coherence does not scale</li><li>DSM: home node and directory</li><li>Directory states U, S, EM; presence bits</li><li>Messages: Read, ReadX, Upgr, Inv, InvAck, Int, Flush, ReplyD</li><li>State transition at the directory; full walkthrough</li><li>Storage: full bit-vector O(p²), coarse vector, limited pointers, sparse directory</li></ul></div>
+    <div class="callout"><span class="lbl"><a href="lecture13.html#/36">Module 10.2: Handling Protocol Races</a></span>
+      <ul class="small"><li>Races from an out-of-sync directory</li><li>Races from non-atomic messages: early invalidation</li><li>Home-centric vs. requestor-assisted processing</li><li>Transient states, NACKs, enlisting the nodes</li><li>Write propagation and serialization at the home</li></ul></div>
+    <div class="callout"><span class="lbl"><a href="lecture13.html#/50">Module 10.3: Cache-Based Directory</a></span>
+      <ul class="small"><li>Flat, cache-based schemes (SCI)</li><li>SSCI: doubly-linked sharer list, home keeps the head</li><li>Full walkthrough and trace</li><li>Cache-based vs. memory-based: space vs. time</li><li>Comparing all schemes</li></ul></div>
+  </div>
+</section>
+
+<section data-background-color="#ffffff">
+  <h2>Directory Protocols — Key Facts</h2>
+  <p class="small muted">From <a href="lecture13.html#/27">Observations on the Basic Protocol</a>, <a href="lecture13.html#/34">Module 10.1 — Review</a>, <a href="lecture13.html#/45">Write Propagation &amp; Serialization</a></p>
+  <div class="cols">
+    <div class="callout"><span class="lbl">Why it scales</span>The directory filters traffic: only the owner or sharer caches are contacted. Many transactions proceed in parallel; home supplies clean data, so FlushOpt is unneeded.</div>
+    <div class="callout"><span class="lbl">Hops</span>Read of a clean block: 2 hops. Read of a block in EM: 3 hops (Read → Int → Flush). Reply forwarding lets the requestor collect InvAcks directly, 3 hops instead of 4.</div>
+    <div class="callout"><span class="lbl">Why EM, not E and M</span>The cache's E → M transition is silent, so the directory cannot tell them apart and keeps a single EM state.</div>
+    <div class="callout"><span class="lbl">Serialization</span>The home is the serialization point per block: a transaction closes only after the owner's Ack, and a new ReadX is not served until the previous one closes.</div>
+  </div>
+  <div class="callout takeaway"><span class="lbl">One sentence</span>
+    Directories make shared memory scale by replacing broadcast with bookkeeping, and every design choice is a trade among storage, latency, traffic, and protocol complexity.</div>
+</section>
+
+<section data-background-color="#ffffff">
+  <h2>Directory Protocols — Storage, Races &amp; SCI</h2>
+  <p class="small muted">From <a href="lecture13.html#/29">Overheads</a>, <a href="lecture13.html#/48">Module 10.2 — Review</a>, <a href="lecture13.html#/65">Comparing the Schemes</a>, <a href="lecture13.html#/66">Module 10.3 — Review</a></p>
+  <div class="cols">
+    <div>
+      <table style="font-size:.72em">
+        <tr><th></th><th>Bus</th><th>Full bit-vector</th><th>Coarse vector</th><th>Limited ptrs</th><th>SCI</th></tr>
+        <tr><td>Inval traffic</td><td>O(1)</td><td>O(sh)</td><td>O(sh)</td><td>O(sh)</td><td>O(sh)</td></tr>
+        <tr><td>Inval latency</td><td>O(1)</td><td>O(1)</td><td>O(1)</td><td>O(1)</td><td class="hi">O(sh)</td></tr>
+        <tr><td>Storage</td><td>zero</td><td>O(Mp²)</td><td>O(Mp²/g)</td><td>O(Mp log p)</td><td>O(Mp log p)</td></tr>
+      </table>
+      <p class="tiny muted">p = #processors, g = group size, M = memory lines per node, sh = #sharers.</p>
+      <div class="callout"><span class="lbl">Full bit-vector storage</span>One presence bit per node per line, and the number of lines grows with p, so overhead is O(p²): 12.5% at 64 nodes, 200% at 1024. Coarse vectors, limited pointers, and sparse directories reduce it; the last two need an overflow policy.</div>
+    </div>
+    <div>
+      <div class="callout warn"><span class="lbl">Races</span>Two sources: an out-of-sync directory, and non-instantaneous processing (overlapping transactions). Strategy: transient states (EM2S, EM2EM, EMA/EMB), NACK while transient, enlist the nodes with outstanding-transaction buffers.</div>
+      <div class="callout takeaway"><span class="lbl">Memory-based vs. cache-based</span>Memory-based: O(1) invalidation latency, O(p²) storage. Cache-based (SCI): a doubly-linked sharer list with the head at home, tiny storage, O(sharers) latency because invalidations walk the list. Space vs. time.</div>
+    </div>
+  </div>
+</section>
+
+<section data-background-color="#ffffff">
+  <h2>Coherence — Practice by Tracing</h2>
+  <p class="small">The exam questions on coherence are traces. Redo every worked example with the deck closed, then check.</p>
+  <div class="cols">
+    <div class="callout"><span class="lbl">Snoopy (lecture10 deck)</span>
+      <ul class="small">
+        <li><a href="lecture10.html#/20">MSI worked example</a>: state per cache, bus transaction, data source per step</li>
+        <li><a href="lecture10.html#/27">Illinois MESI worked example</a>: where E saves a transaction; FlushOpt</li>
+        <li><a href="lecture10.html#/32">MOESI walkthrough</a>: dirty sharing, who flushes to memory</li>
+        <li><a href="lecture10.html#/38">Dragon worked example</a>: BusUpd, Sc vs. Sm</li>
+      </ul></div>
+    <div class="callout"><span class="lbl">Directory (lecture13 deck)</span>
+      <ul class="small">
+        <li><a href="lecture13.html#/16">Full bit-vector walkthrough</a> (R1, W1, R3, W3, R1, R3, R2): directory state, presence bits, messages, hops</li>
+        <li><a href="lecture13.html#/26">R3 on a Modified block</a>: the 3-hop case in detail</li>
+        <li><a href="lecture13.html#/52">SSCI walkthrough</a>: head pointer, prev/next updates, inserting at the head</li>
+        <li><a href="lecture13.html#/37">Race examples</a>: out-of-sync directory, early invalidation</li>
+      </ul></div>
+  </div>
+  <div class="callout takeaway"><span class="lbl">For each step, write down</span>
+    the requesting processor's new state, every other cache's new state, the bus transaction or the message sequence, who supplies the data, and (directory) the home's state and sharer set afterwards.</div>
+</section>
+
+<section data-background-color="#ffffff">
+  <h2>Part 12 — Scalable Locks, Barriers &amp; Transactional Memory</h2>
+  <p class="small muted">Lecture 16 (lecture15 deck)</p>
+  <div class="cols">
+    <div class="callout"><span class="lbl"><a href="lecture15.html#/26">Module 8.2: Scalable Locks</a></span>
+      <ul class="small"><li>Ticket lock: fairness by FIFO order</li><li>Array-based queueing lock: O(1) release traffic at O(p) storage</li><li>Lock comparison: latency, release traffic, wait traffic, storage, fairness</li><li>Which lock to use</li></ul></div>
+    <div class="callout"><span class="lbl"><a href="lecture15.html#/32">Module 8.2: Barriers &amp; TM</a></span>
+      <ul class="small"><li>A simple (but wrong) centralized barrier</li><li>Sense reversal</li><li>Scaling barriers further</li><li>Transactional memory: isolation = serializability</li><li>HTM support: speculative buffering, conflict detection, commit, rollback</li></ul></div>
+  </div>
+  <table style="font-size:.74em">
+    <tr><th>Criteria</th><th>test&amp;set</th><th>TTSL</th><th>LL/SC</th><th>Ticket</th><th>ABQL</th></tr>
+    <tr><td>Uncontended latency</td><td>Lowest</td><td>Lower</td><td>Lower</td><td>Higher</td><td>Higher</td></tr>
+    <tr><td>1-release max traffic</td><td>O(p)</td><td>O(p)</td><td>O(p)</td><td>O(p)</td><td>O(1)</td></tr>
+    <tr><td>Storage</td><td>O(1)</td><td>O(1)</td><td>O(1)</td><td>O(1)</td><td>O(p)</td></tr>
+    <tr><td>Fairness guaranteed?</td><td>no</td><td>no</td><td>no</td><td>yes</td><td>yes</td></tr>
+  </table>
+</section>
+
+<section data-background-color="#ffffff">
+  <h2>Part 13 — Memory Consistency Models</h2>
+  <p class="small muted">Lectures 17–18 (lecture17 deck)</p>
+  <div class="cols">
+    <div class="callout"><span class="lbl"><a href="lecture17.html#/3">Module 9.1: Programmers' Expectation &amp; SC</a></span>
+      <ul class="small"><li>Coherence vs. consistency</li><li>Program order and atomicity</li><li>Sequential consistency (Lamport)</li><li>SC vs. non-SC outcomes: Examples A and B</li><li>Building an SC system; prefetching and load speculation</li><li>Fences; Processor Consistency relaxes Store → Load</li></ul></div>
+    <div class="callout"><span class="lbl"><a href="lecture17.html#/24">Module 9.2: More Relaxed Models</a></span>
+      <ul class="small"><li>Weak Ordering: order only at synchronization</li><li>Release Consistency: acquire and release</li><li>Which migration a fence, an acquire, a release prevents</li><li>Lazy Release Consistency</li><li>PowerPC fences, IA-64 labeled synch</li><li>Fence-insertion exercises 1–3</li><li>Latency example: SC vs. PC vs. WO</li></ul></div>
+  </div>
+  <div class="callout takeaway"><span class="lbl">The whole story</span>
+    The four orderings LD→LD, LD→ST, ST→LD, ST→ST, and which of them a model keeps. SC keeps all four; PC drops ST→LD; WO orders only at synch; RC splits synch into acquire and release.</div>
+</section>
+
+<section data-background-color="#ffffff">
+  <h2>Part 14 — GPU Architecture &amp; CUDA Programming</h2>
+  <p class="small muted">Lectures 19–21 (lecture19 and lecture20 decks)</p>
+  <div class="cols">
+    <div class="callout"><span class="lbl"><a href="lecture19.html#/3">Lecture 19: The CUDA Programming Model</a></span>
+      <ul class="small"><li>Host vs. device; kernels, <code class="inline">__global__</code>, <code class="inline">&lt;&lt;&lt;&gt;&gt;&gt;</code></li><li>Grid → blocks → threads; thread-ID formulas; automatic scalability</li><li>The SM, warps, zero-overhead scheduling, branch divergence</li><li>Memory model: registers, local, shared, global, constant; <code class="inline">cudaMalloc</code>, <code class="inline">cudaMemcpy</code></li><li><code class="inline">__syncthreads()</code> and conditional-barrier deadlock</li><li>Matrix multiply: naive → multi-block → shared-memory tiling; choosing TILE_WIDTH</li></ul></div>
+    <div class="callout"><span class="lbl"><a href="lecture20.html#/3">Lecture 20: GPU Performance Optimization</a></span>
+      <ul class="small"><li>Memory coalescing: a warp's loads as 32 B sectors</li><li>Counting distinct warps per word and per sector</li><li>Inefficiency patterns: hot spots, false sharing, misalignment, strided access</li><li>Abuse of shared memory; bank conflicts and conflict-free strides</li><li>Occupancy: registers, shared memory, the cliff</li><li>Redundant memory instructions (RedSan)</li></ul></div>
+  </div>
+  <div class="callout takeaway"><span class="lbl">The toolkit</span>
+    Coalesce global loads, stage hot spots in shared memory, put adjacent threads on adjacent words, align to 32 B, keep thread-local data in registers, avoid bank conflicts, watch the occupancy cliff, and fix only what is on the critical path.</div>
+</section>
+
+<section data-background-color="#ffffff">
+  <h2>Part 15 — Interconnection Networks</h2>
+  <p class="small muted">Lecture 22</p>
+  <div class="cols c3" style="display:grid;grid-template-columns:repeat(3,1fr);gap:.6em">
+    <div class="callout"><span class="lbl"><a href="lecture22.html#/3">Module 11.1: The Design Space</a></span>
+      <ul class="small"><li>Nodes, links, flits, flow control (stop/go)</li><li>Packet vs. circuit switching</li><li>Topologies: linear array, ring, mesh, torus, tree, bus, crossbar, fat tree, butterfly, dragonfly</li><li>Metrics: diameter, average distance, bisection bandwidth, links, degree</li><li>Routing: store-and-forward vs. cut-through; dimension-ordered, up*/down*, adaptive</li></ul></div>
+    <div class="callout"><span class="lbl"><a href="lecture22.html#/34">Module 11.2: Deadlock &amp; Routers</a></span>
+      <ul class="small"><li>Deadlock from cyclic channel acquisition</li><li>Turn restriction: west-first, north-last; which paths are allowed</li><li>Escape virtual channels</li><li>Router pipeline: DC → VA → SA → ST</li></ul></div>
+    <div class="callout"><span class="lbl"><a href="lecture22.html#/42">Module 11.3: LogP</a></span>
+      <ul class="small"><li>L, o, g, P</li><li>Measuring with ping-pong</li><li>Broadcast and summation trees; why the optimal tree is unbalanced</li><li>Limits and legacy</li></ul></div>
+  </div>
+</section>
+
+<section data-background-color="#ffffff">
+  <h2>Part 16 — Parallel Deep Learning &amp; (Multi-)Linear Algebra</h2>
+  <p class="small muted">Lectures 23–24 (dl-linear-algebra deck)</p>
+  <div class="cols">
+    <div class="callout"><span class="lbl"><a href="dl-linear-algebra.html#/3">Part I: Parallel Deep Learning</a></span>
+      <ul class="small"><li>DNNs, SGD, CNNs, Transformers, GNNs</li><li>Data parallelism: all-reduce gradients; ZeRO and FSDP</li><li>Pipeline parallelism: GPipe, the bubble, 1F1B</li><li>Tensor parallelism: split weights within a layer</li><li>3D parallelism, N = d × t × p; context and expert parallelism</li><li>Compression: pruning, quantization, low-rank</li><li>LLM systems: prefill vs. decode, FlashAttention, PagedAttention, batching, speculative decoding</li></ul></div>
+    <div class="callout"><span class="lbl"><a href="dl-linear-algebra.html#/48">Part II: (Multi-)Linear Algebra</a></span>
+      <ul class="small"><li>BLAS levels and arithmetic intensity; GEMM → batched → contraction</li><li>TTGT vs. GETT; TBLIS, CTF, cuTENSOR, Linnea</li><li>Sparse tensor formats: COO, CSF, HiCOO, ALTO</li><li>Hot kernels: MTTKRP and SpTTM; reordering and layout</li><li>CP and Tucker decompositions</li><li>Input-adaptive and auto-tuned approaches; the ParTI! ecosystem</li></ul></div>
+  </div>
+</section>
+
+<section data-background-color="#ffffff">
+  <h2>Part 17 — Other GPUs &amp; AI Chips</h2>
+  <p class="small muted">Lecture 25 (otherchips deck)</p>
+  <div class="cols c3" style="display:grid;grid-template-columns:repeat(2,1fr);gap:.6em">
+    <div class="callout"><span class="lbl"><a href="otherchips.html#/5">Modules 1–2: AMD &amp; Intel</a></span>
+      <ul class="small"><li>CDNA, Instinct MI300X, Matrix Cores, Infinity Fabric</li><li>MI300A: a unified-memory APU</li><li>ROCm and HIP mirror CUDA</li><li>Ponte Vecchio: tiles and XMX engines</li><li>Gaudi 3: MMEs, TPCs, Ethernet scale-out</li><li>oneAPI and SYCL</li></ul></div>
+    <div class="callout"><span class="lbl"><a href="otherchips.html#/15">Modules 3–4: Cerebras &amp; Tenstorrent</a></span>
+      <ul class="small"><li>WSE-3: one wafer, on-wafer SRAM only</li><li>Weight streaming: MemoryX and SwarmX</li><li>Tenstorrent: dataflow grid, no caches, distributed L1 over a NoC</li><li>The Tensix core: five RISC-V cores, FPU, SFPU, packer/unpacker</li><li>Generations and the open TT-Metalium stack</li></ul></div>
+  </div>
+  <div class="callout takeaway"><span class="lbl">The three axes</span>
+    Compare any accelerator on programming model, memory model, and scale-out. AMD extends coherent shared memory across CPU and GPU; Cerebras and Tenstorrent abandon shared coherent memory altogether.</div>
+</section>
+
+</div>
+</div>
+
+<div class="deck-footer"><span class="tag">CSC/ECE 506</span><span class="sep">·</span>Final Exam Review</div>
+
+<script src="https://cdn.jsdelivr.net/npm/reveal.js@5.1.0/dist/reveal.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/reveal.js@5.1.0/plugin/notes/notes.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/reveal.js@5.1.0/plugin/highlight/highlight.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/reveal.js@5.1.0/plugin/math/math.js"></script>
+<script>
+  Reveal.initialize({
+    width: 1280, height: 720, margin: 0.04,
+    minScale: 0.2, maxScale: 1.6,
+    center: false,                 // top-align content so the NC State header bar sits at the slide top
+    hash: true, slideNumber: 'c/t', history: true,
+    transition: 'slide', transitionSpeed: 'fast',
+    plugins: [ RevealNotes, RevealHighlight, RevealMath.KaTeX ],
+    katex: { delimiters: [
+      {left:'\\(', right:'\\)', display:false},
+      {left:'$$', right:'$$', display:true}
+    ]},
+  });
+</script>
+<script>
+/* Auto-fit: shrink any slide whose content would exceed the 720px slide (and be
+   cut off in true 16:9 fullscreen). Scales content via --nc-fit; the header bar
+   is px-based and unaffected. */
+(function(){
+  function fit(s){ if(!s) return;
+    s.style.setProperty('--nc-fit','1');           // reset, then measure natural height
+    var h=s.scrollHeight;
+    /* padding-top (88px) is counter-scaled, so only h-88 shrinks:
+       88 + k*(h-88) <= 720  =>  k = 632/(h-88). */
+    if(h>724){ var k=Math.max(0.6, Math.min(1, 632/(h-88)));
+      s.style.setProperty('--nc-fit', k.toFixed(3)); }
+  }
+  if(window.Reveal){
+    Reveal.on('ready', function(e){ fit(e.currentSlide); });
+    Reveal.on('slidechanged', function(e){ fit(e.currentSlide); });
+    try{ if(Reveal.isReady && Reveal.isReady()) fit(Reveal.getCurrentSlide()); }catch(e){}
+  }
+})();
+</script>
+</body>
+</html>
