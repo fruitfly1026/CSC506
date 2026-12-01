@@ -274,19 +274,6 @@
 </section>
 
 <section data-background-color="#ffffff">
-  <h2>Directory Protocols — Key Facts</h2>
-  <p class="small muted">From <a href="lecture13.html#/27">Observations on the Basic Protocol</a>, <a href="lecture13.html#/34">Module 10.1 — Review</a>, <a href="lecture13.html#/45">Write Propagation &amp; Serialization</a></p>
-  <div class="cols">
-    <div class="callout"><span class="lbl">Why it scales</span>The directory filters traffic: only the owner or sharer caches are contacted. Many transactions proceed in parallel; home supplies clean data, so FlushOpt is unneeded.</div>
-    <div class="callout"><span class="lbl">Hops</span>Read of a clean block: 2 hops. Read of a block in EM: 3 hops (Read → Int → Flush). Reply forwarding lets the requestor collect InvAcks directly, 3 hops instead of 4.</div>
-    <div class="callout"><span class="lbl">Why EM, not E and M</span>The cache's E → M transition is silent, so the directory cannot tell them apart and keeps a single EM state.</div>
-    <div class="callout"><span class="lbl">Serialization</span>The home is the serialization point per block: a transaction closes only after the owner's Ack, and a new ReadX is not served until the previous one closes.</div>
-  </div>
-  <div class="callout takeaway"><span class="lbl">One sentence</span>
-    Directories make shared memory scale by replacing broadcast with bookkeeping, and every design choice is a trade among storage, latency, traffic, and protocol complexity.</div>
-</section>
-
-<section data-background-color="#ffffff">
   <h2>Directory Protocols — Storage, Races &amp; SCI</h2>
   <p class="small muted">From <a href="lecture13.html#/29">Overheads</a>, <a href="lecture13.html#/48">Module 10.2 — Review</a>, <a href="lecture13.html#/65">Comparing the Schemes</a>, <a href="lecture13.html#/66">Module 10.3 — Review</a></p>
   <div class="cols">
