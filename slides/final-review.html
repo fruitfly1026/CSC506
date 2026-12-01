@@ -168,18 +168,6 @@
 </section>
 
 <section data-background-color="#ffffff">
-  <h2>Locks — Side by Side</h2>
-  <p class="small muted">Lecture 16, <a href="lecture15.html#/30">Lock Comparison</a></p>
-  <table style="font-size:.8em">
-    <tr><th>Criteria</th><th>test&amp;set</th><th>TTSL</th><th>LL/SC</th><th>Ticket</th><th>ABQL</th></tr>
-    <tr><td>Uncontended latency</td><td>Lowest</td><td>Lower</td><td>Lower</td><td>Higher</td><td>Higher</td></tr>
-    <tr><td>1-release max traffic</td><td>O(p)</td><td>O(p)</td><td>O(p)</td><td>O(p)</td><td>O(1)</td></tr>
-    <tr><td>Storage</td><td>O(1)</td><td>O(1)</td><td>O(1)</td><td>O(1)</td><td>O(p)</td></tr>
-    <tr><td>Fairness guaranteed?</td><td>no</td><td>no</td><td>no</td><td>yes</td><td>yes</td></tr>
-  </table>
-</section>
-
-<section data-background-color="#ffffff">
   <h2>Part 9 — The Shared-Memory Abstraction</h2>
   <p class="small muted">Lecture 10 (Chapter 7 deck)</p>
   <div class="cols c3" style="display:grid;grid-template-columns:repeat(3,1fr);gap:.6em">
@@ -190,8 +178,6 @@
     <div class="callout"><span class="lbl"><a href="chap6.html#/16">Module 6.1: Synchronization</a></span>
       <ul class="small"><li>A first (broken) lock: test-then-set is not atomic</li><li>Peterson's algorithm: common and contended cases</li><li>Peterson depends on memory ordering</li><li>Why software locks lose to hardware atomics</li></ul></div>
   </div>
-  <div class="callout takeaway"><span class="lbl">Three things hardware must maintain</span>
-    Coherence (propagation + serialization per address), a consistency model (ordering across addresses), and synchronization support (atomic instructions, locks).</div>
 </section>
 
 <section data-background-color="#ffffff">
@@ -210,57 +196,6 @@
 </section>
 
 <section data-background-color="#ffffff">
-  <h2>Snoopy Protocols — Side by Side</h2>
-  <p class="small muted">From <a href="lecture10.html#/45">Lecture 10 — Big Picture</a> and <a href="lecture10.html#/21">MSI — Subtle Points</a></p>
-  <div class="cols" style="grid-template-columns:11fr 9fr">
-    <div>
-      <table style="font-size:.74em">
-        <tr><th>Protocol</th><th>States</th><th>Write policy</th><th>Key idea</th></tr>
-        <tr><td>Write-through</td><td>V, I</td><td>invalidate</td><td>simplest; high bus traffic</td></tr>
-        <tr><td>MSI</td><td>M, S, I</td><td>invalidate</td><td>write-back; read+write = 2 txns</td></tr>
-        <tr><td>MESI</td><td>M, E, S, I</td><td>invalidate</td><td>E spares sequential programs</td></tr>
-        <tr><td>MOESI</td><td>M, O, E, S, I</td><td>invalidate</td><td>dirty sharing via Owner (AMD)</td></tr>
-        <tr><td>Dragon</td><td>E, Sc, Sm, M</td><td>update</td><td>no coherence misses; more traffic</td></tr>
-      </table>
-    </div>
-    <div>
-      <div class="callout"><span class="lbl">Be ready to answer</span>
-        <ul class="small">
-          <li>Writing to a block already in S: why BusUpgr instead of BusRdX?</li>
-          <li>On a snooped BusRdX to an M block, why Flush first?</li>
-          <li>How does MESI cut a read-then-write from two bus transactions to one?</li>
-          <li>What assumption makes cache-to-cache transfer (FlushOpt) worthwhile, and when is it false?</li>
-          <li>What does MOESI's Owner state save compared with MESI?</li>
-          <li>Which protocol has no coherence misses, and what does it pay instead?</li>
-        </ul></div>
-    </div>
-  </div>
-  <div class="callout takeaway"><span class="lbl">One sentence</span>
-    Every snooping protocol enforces write propagation + write serialization; they differ only in how many states they track and whether a write invalidates or updates peers, trading bus traffic against miss rate.</div>
-</section>
-
-<section data-background-color="#ffffff">
-  <h2>Coherence Performance — What Moves the Miss Rate</h2>
-  <p class="small muted">From <a href="lecture10.html#/40">Coherence Misses</a> and <a href="lecture10.html#/41">Impact of Cache Parameters</a></p>
-  <div class="cols">
-    <div>
-      <div class="callout"><span class="lbl">Coherence miss</span>A miss on a block that was invalidated by a coherence event. Only invalidation-based protocols have them; update protocols trade them for more conflict and capacity misses.</div>
-      <div class="callout"><span class="lbl">True sharing</span>Multiple threads genuinely share the same data item. Inherent to the algorithm.</div>
-      <div class="callout"><span class="lbl">False sharing</span>Threads touch different items that happen to live in the same cache block. An artifact of block granularity, fixable by padding or layout.</div>
-    </div>
-    <div>
-      <table style="font-size:.82em">
-        <tr><th>Parameter</th><th>True-sharing misses</th><th>False-sharing misses</th></tr>
-        <tr><td>Larger cache size</td><td>increased</td><td>increased</td></tr>
-        <tr><td>Larger block size</td><td>decreased</td><td>increased</td></tr>
-        <tr><td>Larger associativity</td><td>unclear</td><td>unclear</td></tr>
-      </table>
-      <div class="callout warn"><span class="lbl">Multi-level caches</span>Writes propagate downstream first (write-through L1 or write-notification to L2), then invalidations propagate upstream; inclusion lets L2 skip back-invalidating L1.</div>
-    </div>
-  </div>
-</section>
-
-<section data-background-color="#ffffff">
   <h2>Part 11 — Cache Coherence: Directory Protocols</h2>
   <p class="small muted">Lectures 13–14 (lecture13 deck)</p>
   <div class="cols c3" style="display:grid;grid-template-columns:repeat(3,1fr);gap:.6em">
@@ -274,50 +209,6 @@
 </section>
 
 <section data-background-color="#ffffff">
-  <h2>Directory Protocols — Storage, Races &amp; SCI</h2>
-  <p class="small muted">From <a href="lecture13.html#/29">Overheads</a>, <a href="lecture13.html#/48">Module 10.2 — Review</a>, <a href="lecture13.html#/65">Comparing the Schemes</a>, <a href="lecture13.html#/66">Module 10.3 — Review</a></p>
-  <div class="cols">
-    <div>
-      <table style="font-size:.72em">
-        <tr><th></th><th>Bus</th><th>Full bit-vector</th><th>Coarse vector</th><th>Limited ptrs</th><th>SCI</th></tr>
-        <tr><td>Inval traffic</td><td>O(1)</td><td>O(sh)</td><td>O(sh)</td><td>O(sh)</td><td>O(sh)</td></tr>
-        <tr><td>Inval latency</td><td>O(1)</td><td>O(1)</td><td>O(1)</td><td>O(1)</td><td class="hi">O(sh)</td></tr>
-        <tr><td>Storage</td><td>zero</td><td>O(Mp²)</td><td>O(Mp²/g)</td><td>O(Mp log p)</td><td>O(Mp log p)</td></tr>
-      </table>
-      <p class="tiny muted">p = #processors, g = group size, M = memory lines per node, sh = #sharers.</p>
-      <div class="callout"><span class="lbl">Full bit-vector storage</span>One presence bit per node per line, and the number of lines grows with p, so overhead is O(p²): 12.5% at 64 nodes, 200% at 1024. Coarse vectors, limited pointers, and sparse directories reduce it; the last two need an overflow policy.</div>
-    </div>
-    <div>
-      <div class="callout warn"><span class="lbl">Races</span>Two sources: an out-of-sync directory, and non-instantaneous processing (overlapping transactions). Strategy: transient states (EM2S, EM2EM, EMA/EMB), NACK while transient, enlist the nodes with outstanding-transaction buffers.</div>
-      <div class="callout takeaway"><span class="lbl">Memory-based vs. cache-based</span>Memory-based: O(1) invalidation latency, O(p²) storage. Cache-based (SCI): a doubly-linked sharer list with the head at home, tiny storage, O(sharers) latency because invalidations walk the list. Space vs. time.</div>
-    </div>
-  </div>
-</section>
-
-<section data-background-color="#ffffff">
-  <h2>Coherence — Practice by Tracing</h2>
-  <p class="small">The exam questions on coherence are traces. Redo every worked example with the deck closed, then check.</p>
-  <div class="cols">
-    <div class="callout"><span class="lbl">Snoopy (lecture10 deck)</span>
-      <ul class="small">
-        <li><a href="lecture10.html#/20">MSI worked example</a>: state per cache, bus transaction, data source per step</li>
-        <li><a href="lecture10.html#/27">Illinois MESI worked example</a>: where E saves a transaction; FlushOpt</li>
-        <li><a href="lecture10.html#/32">MOESI walkthrough</a>: dirty sharing, who flushes to memory</li>
-        <li><a href="lecture10.html#/38">Dragon worked example</a>: BusUpd, Sc vs. Sm</li>
-      </ul></div>
-    <div class="callout"><span class="lbl">Directory (lecture13 deck)</span>
-      <ul class="small">
-        <li><a href="lecture13.html#/16">Full bit-vector walkthrough</a> (R1, W1, R3, W3, R1, R3, R2): directory state, presence bits, messages, hops</li>
-        <li><a href="lecture13.html#/26">R3 on a Modified block</a>: the 3-hop case in detail</li>
-        <li><a href="lecture13.html#/52">SSCI walkthrough</a>: head pointer, prev/next updates, inserting at the head</li>
-        <li><a href="lecture13.html#/37">Race examples</a>: out-of-sync directory, early invalidation</li>
-      </ul></div>
-  </div>
-  <div class="callout takeaway"><span class="lbl">For each step, write down</span>
-    the requesting processor's new state, every other cache's new state, the bus transaction or the message sequence, who supplies the data, and (directory) the home's state and sharer set afterwards.</div>
-</section>
-
-<section data-background-color="#ffffff">
   <h2>Part 12 — Memory Consistency Models</h2>
   <p class="small muted">Lectures 17–18 (lecture17 deck)</p>
   <div class="cols">
@@ -326,8 +217,6 @@
     <div class="callout"><span class="lbl"><a href="lecture17.html#/24">Module 9.2: More Relaxed Models</a></span>
       <ul class="small"><li>Weak Ordering: order only at synchronization</li><li>Release Consistency: acquire and release</li><li>Which migration a fence, an acquire, a release prevents</li><li>Lazy Release Consistency</li><li>PowerPC fences, IA-64 labeled synch</li><li>Fence-insertion exercises 1–3</li><li>Latency example: SC vs. PC vs. WO</li></ul></div>
   </div>
-  <div class="callout takeaway"><span class="lbl">The whole story</span>
-    The four orderings LD→LD, LD→ST, ST→LD, ST→ST, and which of them a model keeps. SC keeps all four; PC drops ST→LD; WO orders only at synch; RC splits synch into acquire and release.</div>
 </section>
 
 <section data-background-color="#ffffff">
@@ -339,8 +228,6 @@
     <div class="callout"><span class="lbl"><a href="lecture20.html#/3">Lecture 20: GPU Performance Optimization</a></span>
       <ul class="small"><li>Memory coalescing: a warp's loads as 32 B sectors</li><li>Counting distinct warps per word and per sector</li><li>Inefficiency patterns: hot spots, false sharing, misalignment, strided access</li><li>Abuse of shared memory; bank conflicts and conflict-free strides</li><li>Occupancy: registers, shared memory, the cliff</li><li>Redundant memory instructions (RedSan)</li></ul></div>
   </div>
-  <div class="callout takeaway"><span class="lbl">The toolkit</span>
-    Coalesce global loads, stage hot spots in shared memory, put adjacent threads on adjacent words, align to 32 B, keep thread-local data in registers, avoid bank conflicts, watch the occupancy cliff, and fix only what is on the critical path.</div>
 </section>
 
 <section data-background-color="#ffffff">
@@ -376,8 +263,6 @@
     <div class="callout"><span class="lbl"><a href="otherchips.html#/15">Modules 3–4: Cerebras &amp; Tenstorrent</a></span>
       <ul class="small"><li>WSE-3: one wafer, on-wafer SRAM only</li><li>Weight streaming: MemoryX and SwarmX</li><li>Tenstorrent: dataflow grid, no caches, distributed L1 over a NoC</li><li>The Tensix core: five RISC-V cores, FPU, SFPU, packer/unpacker</li><li>Generations and the open TT-Metalium stack</li></ul></div>
   </div>
-  <div class="callout takeaway"><span class="lbl">The three axes</span>
-    Compare any accelerator on programming model, memory model, and scale-out. AMD extends coherent shared memory across CPU and GPU; Cerebras and Tenstorrent abandon shared coherent memory altogether.</div>
 </section>
 
 </div>
