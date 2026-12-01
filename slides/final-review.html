@@ -158,11 +158,25 @@
 
 <section data-background-color="#ffffff">
   <h2>Part 8 — Hardware Support for Synchronization</h2>
-  <p class="small muted">Lecture 15</p>
+  <p class="small muted">Lectures 15–16 (lecture15 deck)</p>
   <div class="cols">
     <div class="callout"><span class="lbl"><a href="lecture15.html#/2">Module 8.1: Simple Lock Implementation</a></span>
       <ul class="small"><li>Deadlock and lock ordering</li><li>Lock performance criteria</li><li>Why a software-only lock fails</li><li>Atomic read-modify-write instructions</li><li>test&amp;set, back-off, TTSL</li><li>LL/SC</li></ul></div>
+    <div class="callout"><span class="lbl"><a href="lecture15.html#/26">Module 8.2: Scalable Locks, Barriers &amp; TM</a></span>
+      <ul class="small"><li>Ticket lock: fairness by FIFO order</li><li>Array-based queueing lock: O(1) release traffic at O(p) storage</li><li>Lock comparison; which lock to use</li><li>Centralized barrier; sense reversal; scaling barriers</li><li>Transactional memory: isolation = serializability</li><li>HTM support: speculative buffering, conflict detection, commit, rollback</li></ul></div>
   </div>
+</section>
+
+<section data-background-color="#ffffff">
+  <h2>Locks — Side by Side</h2>
+  <p class="small muted">Lecture 16, <a href="lecture15.html#/30">Lock Comparison</a></p>
+  <table style="font-size:.8em">
+    <tr><th>Criteria</th><th>test&amp;set</th><th>TTSL</th><th>LL/SC</th><th>Ticket</th><th>ABQL</th></tr>
+    <tr><td>Uncontended latency</td><td>Lowest</td><td>Lower</td><td>Lower</td><td>Higher</td><td>Higher</td></tr>
+    <tr><td>1-release max traffic</td><td>O(p)</td><td>O(p)</td><td>O(p)</td><td>O(p)</td><td>O(1)</td></tr>
+    <tr><td>Storage</td><td>O(1)</td><td>O(1)</td><td>O(1)</td><td>O(1)</td><td>O(p)</td></tr>
+    <tr><td>Fairness guaranteed?</td><td>no</td><td>no</td><td>no</td><td>yes</td><td>yes</td></tr>
+  </table>
 </section>
 
 <section data-background-color="#ffffff">
@@ -317,25 +331,7 @@
 </section>
 
 <section data-background-color="#ffffff">
-  <h2>Part 12 — Scalable Locks, Barriers &amp; Transactional Memory</h2>
-  <p class="small muted">Lecture 16 (lecture15 deck)</p>
-  <div class="cols">
-    <div class="callout"><span class="lbl"><a href="lecture15.html#/26">Module 8.2: Scalable Locks</a></span>
-      <ul class="small"><li>Ticket lock: fairness by FIFO order</li><li>Array-based queueing lock: O(1) release traffic at O(p) storage</li><li>Lock comparison: latency, release traffic, wait traffic, storage, fairness</li><li>Which lock to use</li></ul></div>
-    <div class="callout"><span class="lbl"><a href="lecture15.html#/32">Module 8.2: Barriers &amp; TM</a></span>
-      <ul class="small"><li>A simple (but wrong) centralized barrier</li><li>Sense reversal</li><li>Scaling barriers further</li><li>Transactional memory: isolation = serializability</li><li>HTM support: speculative buffering, conflict detection, commit, rollback</li></ul></div>
-  </div>
-  <table style="font-size:.74em">
-    <tr><th>Criteria</th><th>test&amp;set</th><th>TTSL</th><th>LL/SC</th><th>Ticket</th><th>ABQL</th></tr>
-    <tr><td>Uncontended latency</td><td>Lowest</td><td>Lower</td><td>Lower</td><td>Higher</td><td>Higher</td></tr>
-    <tr><td>1-release max traffic</td><td>O(p)</td><td>O(p)</td><td>O(p)</td><td>O(p)</td><td>O(1)</td></tr>
-    <tr><td>Storage</td><td>O(1)</td><td>O(1)</td><td>O(1)</td><td>O(1)</td><td>O(p)</td></tr>
-    <tr><td>Fairness guaranteed?</td><td>no</td><td>no</td><td>no</td><td>yes</td><td>yes</td></tr>
-  </table>
-</section>
-
-<section data-background-color="#ffffff">
-  <h2>Part 13 — Memory Consistency Models</h2>
+  <h2>Part 12 — Memory Consistency Models</h2>
   <p class="small muted">Lectures 17–18 (lecture17 deck)</p>
   <div class="cols">
     <div class="callout"><span class="lbl"><a href="lecture17.html#/3">Module 9.1: Programmers' Expectation &amp; SC</a></span>
@@ -348,7 +344,7 @@
 </section>
 
 <section data-background-color="#ffffff">
-  <h2>Part 14 — GPU Architecture &amp; CUDA Programming</h2>
+  <h2>Part 13 — GPU Architecture &amp; CUDA Programming</h2>
   <p class="small muted">Lectures 19–21 (lecture19 and lecture20 decks)</p>
   <div class="cols">
     <div class="callout"><span class="lbl"><a href="lecture19.html#/3">Lecture 19: The CUDA Programming Model</a></span>
@@ -361,7 +357,7 @@
 </section>
 
 <section data-background-color="#ffffff">
-  <h2>Part 15 — Interconnection Networks</h2>
+  <h2>Part 14 — Interconnection Networks</h2>
   <p class="small muted">Lecture 22</p>
   <div class="cols c3" style="display:grid;grid-template-columns:repeat(3,1fr);gap:.6em">
     <div class="callout"><span class="lbl"><a href="lecture22.html#/3">Module 11.1: The Design Space</a></span>
@@ -374,7 +370,7 @@
 </section>
 
 <section data-background-color="#ffffff">
-  <h2>Part 16 — Parallel Deep Learning &amp; (Multi-)Linear Algebra</h2>
+  <h2>Part 15 — Parallel Deep Learning &amp; (Multi-)Linear Algebra</h2>
   <p class="small muted">Lectures 23–24 (dl-linear-algebra deck)</p>
   <div class="cols">
     <div class="callout"><span class="lbl"><a href="dl-linear-algebra.html#/3">Part I: Parallel Deep Learning</a></span>
@@ -385,7 +381,7 @@
 </section>
 
 <section data-background-color="#ffffff">
-  <h2>Part 17 — Other GPUs &amp; AI Chips</h2>
+  <h2>Part 16 — Other GPUs &amp; AI Chips</h2>
   <p class="small muted">Lecture 25 (otherchips deck)</p>
   <div class="cols c3" style="display:grid;grid-template-columns:repeat(2,1fr);gap:.6em">
     <div class="callout"><span class="lbl"><a href="otherchips.html#/5">Modules 1–2: AMD &amp; Intel</a></span>
